@@ -1,0 +1,67 @@
+# This file is a template, and might need editing before it works on your project.
+# This is a sample GitLab CI/CD configuration file that should run without any modifications.
+# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
+# it uses echo commands to simulate the pipeline execution.
+#
+# A pipeline is composed of independent jobs that run scripts, grouped into stages.
+# Stages run in sequential order, but jobs within stages run in parallel.
+#
+# For more information, see: https://docs.gitlab.com/ee/ci/yaml/index.html#stages
+#
+# You can copy and paste this template into a new `.gitlab-ci.yml` file.
+# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
+#
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/ee/development/cicd/templates.html
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
+
+# Use Maven with OpenJDK as the base image
+image: maven:3.9.9-amazoncorretto-21
+
+# Define stages
+stages:
+  - build
+  - test
+
+# Global variables
+variables:
+  # Specify the Maven cache directory to speed up the build process
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+# Cache configuration
+cache:
+  paths:
+    - SSH-General/.m2/repository
+
+# Build stage
+build:
+  stage: build
+  script:
+    - echo "Navigating to the subfolder and building the project..."
+    - cd SSH-General
+    - echo "Building the project..."
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - SSH-General/target/*.jar
+  only:
+    - pushes
+
+# Test stage
+test:
+  stage: test
+  script:
+    - echo "Navigating to the subfolder..."
+    - cd SSH-General
+    - echo "Running tests..."
+    - mvn test # Enable dynamic agent loading for code coverage, during test only.
+  artifacts:
+    when: always
+    reports:
+      junit: SSH-General/target/surefire-reports/*.xml  # Default Maven test output
+    expire_in: 1 week
+  only:
+    - pushes
+
+
